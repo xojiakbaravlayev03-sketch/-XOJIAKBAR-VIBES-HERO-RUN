@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>XOJIAKBAR VIBES — Hero Run</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+}
+
+body {
+  overflow: hidden;
+  background: #080b14;
+  font-family: Arial, sans-serif;
+}
+
+#game {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: linear-gradient(#101a3a, #18213b 55%, #080b14);
+}
+
+/* Oy */
+.moon {
+  position: absolute;
+  width: 80px;
+  height: 80px;
+  right: 35px;
+  top: 45px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 0 35px white;
+}
+
+/* Tog'lar */
+.mountain {
+  position: absolute;
+  bottom: 120px;
+  width: 0;
+  height: 0;
+  border-left: 130px solid transparent;
+  border-right: 130px solid transparent;
+  border-bottom: 240px solid #111827;
+}
+
+.m1 { left: 5%; }
+.m2 { left: 45%; transform: scale(1.2); }
+.m3 { right: 0; transform: scale(.9); }
+
+/* Yer */
+#ground {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 125px;
+  background: #111827;
+  border-top: 4px solid #38bdf8;
+}
+
+/* Qahramon */
+#hero {
+  position: absolute;
+  left: 80px;
+  bottom: 125px;
+  width: 58px;
+  height: 90px;
+  z-index: 5;
+  transition: left .08s, bottom .12s;
+}
+
+.head {
+  width: 35px;
+  height: 35px;
+  margin: auto;
+  border-radius: 50%;
+  background: #f1b38b;
+}
+
+.body {
+  width: 45px;
+  height: 45px;
+  margin: 2px auto;
+  border-radius: 12px;
+  background: linear-gradient(135deg,#ef4444,#7f1d1d);
+  border: 2px solid white;
+}
+
+.logo {
+  position: absolute;
+  top: 48px;
+  left: -10px;
+  width: 80px;
+  color: white;
+  font-size: 7px;
+  font-weight: bold;
+  text-align: center;
+}
+
+.leg {
+  position: absolute;
+  width: 10px;
+  height: 28px;
+  background: #111827;
+  bottom: 0;
+}
+
+.leg1 { left: 18px; }
+.leg2 { right: 18px; }
+
+/* Coin */
+.coin {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: gold;
+  border: 3px solid #fff;
+  box-shadow: 0 0 18px gold;
+}
+
+/* To'siq */
+.obstacle {
+  position: absolute;
+  bottom: 125px;
+  width: 45px;
+  height: 55px;
+  border-radius: 8px;
+  background: linear-gradient(#475569,#111827);
+  border: 2px solid #94a3b8;
+}
+
+/* UI */
+#score {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  color: white;
+  font-size: 20px;
+  font-weight: bold;
+  z-index: 10;
+}
+
+#title {
+  position: absolute;
+  top: 55px;
+  left: 20px;
+  color: #38bdf8;
+  font-size: 13px;
+  z-index: 10;
+}
+
+/* Tugmalar */
+.controls {
+  position: absolute;
+  bottom: 18px;
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  z-index: 20;
+}
+
+button {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  border: 2px solid #38bdf8;
+  background: rgba(15,23,42,.85);
+  color: white;
+  font-size: 25px;
+  box-shadow: 0 0 15px rgba(56,189,248,.5);
+}
+
+button:active {
+  transform: scale(.9);
+  background: #164e63;
+}
+</style>
+</head>
+
+<body>
+
+<div id="game">
+
+  <div class="moon"></div>
+
+  <div class="mountain m1"></div>
+  <div class="mountain m2"></div>
+  <div class="mountain m3"></div>
+
+  <div id="score">🏆 0</div>
+  <div id="title">XOJIAKBAR VIBES — HERO RUN</div>
+
+  <div id="hero">
+    <div class="head"></div>
+    <div class="body"></div>
+    <div class="logo">xojiakbar_vibes</div>
+    <div class="leg leg1"></div>
+    <div class="leg leg2"></div>
+  </div>
+
+  <div id="ground"></div>
+
+  <div class="controls">
+    <button onclick="moveLeft()">⬅️</button>
+    <button onclick="jump()">⬆️</button>
+    <button onclick="moveRight()">➡️</button>
+    <button onclick="moveDown()">⬇️</button>
+    <button onclick="climb()">🧗</button>
+  </div>
+
+</div>
+
+<script>
+
+let hero = document.getElementById("hero");
+let scoreText = document.getElementById("score");
+
+let x = 80;
+let y = 125;
+let score = 0;
+let jumping = false;
+
+function update() {
+  hero.style.left = x + "px";
+  hero.style.bottom = y + "px";
+}
+
+function moveLeft() {
+  x -= 35;
+  if (x < 10) x = 10;
+  update();
+}
+
+function moveRight() {
+  x += 35;
+  if (x > window.innerWidth - 80)
+    x = window.innerWidth - 80;
+  update();
+}
+
+function jump() {
+
+  if (jumping) return;
+
+  jumping = true;
+
+  let start = y;
+
+  let up = setInterval(() => {
+    y += 8;
+    update();
+
+    if (y >= start + 120) {
+      clearInterval(up);
+
+      let down = setInterval(() => {
+        y -= 8;
+        update();
+
+        if (y <= start) {
+          y = start;
+          clearInterval(down);
+          jumping = false;
+        }
+      }, 25);
+    }
+
+  }, 25);
+}
+
+function moveDown() {
+  y -= 30;
+
+  if (y < 125)
+    y = 125;
+
+  update();
+}
+
+function climb() {
+  y += 45;
+
+  if (y > 300)
+    y = 300;
+
+  update();
+}
+
+/* Coin yaratish */
+function createCoin() {
+
+  let coin = document.createElement("div");
+
+  coin.className = "coin";
+
+  coin.style.left =
+    Math.random() * (window.innerWidth - 50) + "px";
+
+  coin.style.bottom =
+    (170 + Math.random() * 180) + "px";
+
+  document.getElementById("game").appendChild(coin);
+
+  setInterval(() => {
+
+    let a = hero.getBoundingClientRect();
+    let b = coin.getBoundingClientRect();
+
+    if (
+      a.left < b.right &&
+      a.right > b.left &&
+      a.top < b.bottom &&
+      a.bottom > b.top
+    ) {
+
+      coin.remove();
+
+      score += 10;
+
+      scoreText.innerText = "🏆 " + score;
+    }
+
+  }, 100);
+}
+
+setInterval(createCoin, 1800);
+
+/* Klaviatura ham ishlaydi */
+document.addEventListener("keydown", function(e) {
+
+  if (e.key === "ArrowLeft") moveLeft();
+  if (e.key === "ArrowRight") moveRight();
+  if (e.key === "ArrowUp") jump();
+  if (e.key === "ArrowDown") moveDown();
+  if (e.key === " ") jump();
+
+});
+
+update();
+
+</script>
+
+</body>
+</html>
